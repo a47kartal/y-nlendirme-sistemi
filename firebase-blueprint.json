@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Kurum personeli profil, rol ve anlık durum kaydı.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "adSoyad": { "type": "string", "maxLength": 120 },
+        "pozisyon": { "type": "string", "maxLength": 80 },
+        "proje": { "type": "string", "maxLength": 64 },
+        "roles": { "type": "array" },
+        "aktif": { "type": "boolean" },
+        "hesapDurumu": { "type": "string", "enum": ["onay_bekliyor", "aktif", "askida"] },
+        "anlikDurum": { "type": "string", "enum": ["Müsait", "Görüşmede", "Molada", "Veri Girişi", "Ofis Dışında", "İzinde", "Offday"] },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "lastSeenMs": { "type": "number" },
+        "isOnline": { "type": "boolean" },
+        "durumGuncelleme": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "adSoyad", "pozisyon", "proje", "roles", "aktif", "anlikDurum"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Kurum içi vaka yönlendirme ve görüşme kaydı.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 64 },
+        "asamNo": { "type": "string", "maxLength": 64 },
+        "hedefTipi": { "type": "string", "enum": ["personel", "proje"] },
+        "hedefPersonelId": { "type": "string", "maxLength": 128 },
+        "hedefPersonelAd": { "type": "string", "maxLength": 120 },
+        "hedefProje": { "type": "string", "maxLength": 64 },
+        "neredenYon": { "type": "string", "maxLength": 64 },
+        "danismanlikTuru": { "type": "string", "maxLength": 80 },
+        "gorusmeTuru": { "type": "string", "maxLength": 64 },
+        "aciklama": { "type": "string", "maxLength": 2000 },
+        "durum": { "type": "string", "enum": ["Bekliyor", "Görüşmede", "Tamamlandı", "İptal Edildi"] },
+        "olusturanId": { "type": "string", "maxLength": 128 },
+        "olusturanAd": { "type": "string", "maxLength": 120 },
+        "olusturmaTarihi": { "type": "string", "maxLength": 16 },
+        "olusturmaSaati": { "type": "string", "maxLength": 16 },
+        "gorusenId": { "type": "string", "maxLength": 128 },
+        "gorusenAd": { "type": "string", "maxLength": 120 },
+        "baslangicSaati": { "type": "string", "maxLength": 16 },
+        "bitisSaati": { "type": "string", "maxLength": 16 },
+        "sonucNotu": { "type": "string", "maxLength": 2000 },
+        "iptalGerekcesi": { "type": "string", "maxLength": 1000 },
+        "iptalEdenId": { "type": "string", "maxLength": 128 },
+        "iptalEdenAd": { "type": "string", "maxLength": 120 },
+        "iptalTarihi": { "type": "string", "maxLength": 16 },
+        "iptalSaati": { "type": "string", "maxLength": 16 },
+        "zincirGecmisi": { "type": "array" },
+        "isRandevulu": { "type": "boolean" },
+        "siraAtamasi": { "type": "boolean" },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "randevuTarihi": { "type": "string", "maxLength": 16 },
+        "randevuSaati": { "type": "string", "maxLength": 16 },
+        "gorusulenKisiler": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "hedefTipi", "neredenYon", "danismanlikTuru", "gorusmeTuru", "durum", "olusturanId", "olusturanAd", "olusturmaTarihi", "olusturmaSaati"]
+    },
+    "StatusLog": {
+      "title": "StatusLog",
+      "description": "Personel durum değişiklik ve süre kayıtları.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userAd": { "type": "string", "maxLength": 120 },
+        "proje": { "type": "string", "maxLength": 64 },
+        "durum": { "type": "string", "maxLength": 40 },
+        "tarih": { "type": "string", "maxLength": 16 },
+        "baslangicMs": { "type": "number" },
+        "bitisMs": { "type": "number" },
+        "sureDakika": { "type": "number" }
+      },
+      "required": ["userId", "userAd", "proje", "durum", "tarih", "baslangicMs", "sureDakika"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Randevu Takip kaydı.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 64 },
+        "asamNo": { "type": "string", "maxLength": 64 },
+        "hedefTipi": { "type": "string", "enum": ["personel", "proje"] },
+        "danismanId": { "type": "string", "maxLength": 128 },
+        "danismanAd": { "type": "string", "maxLength": 120 },
+        "proje": { "type": "string", "maxLength": 64 },
+        "randevuTarihi": { "type": "string", "maxLength": 16 },
+        "randevuSaati": { "type": "string", "maxLength": 16 },
+        "konu": { "type": "string", "maxLength": 1000 },
+        "durum": { "type": "string", "enum": ["Bekleniyor", "Geldi", "Tamamlandı", "İptal"] },
+        "olusturanId": { "type": "string", "maxLength": 128 },
+        "olusturanAd": { "type": "string", "maxLength": 120 },
+        "olusturmaTarihi": { "type": "string", "maxLength": 16 },
+        "gelisTarihi": { "type": "string", "maxLength": 16 },
+        "gelisSaati": { "type": "string", "maxLength": 16 },
+        "referralId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["memberId", "proje", "randevuTarihi", "randevuSaati", "durum", "olusturanId", "olusturanAd", "olusturmaTarihi"]
+    },
+    "ConsentFolder": {
+      "title": "ConsentFolder",
+      "description": "Rıza Formları fiziksel arşiv klasör tanımı (Açık / Kapalı).",
+      "type": "object",
+      "properties": {
+        "ad": { "type": "string", "maxLength": 120 },
+        "kapasiteHedefi": { "type": "number" },
+        "durum": { "type": "string", "enum": ["Açık", "Kapalı"] },
+        "olusturanId": { "type": "string", "maxLength": 128 },
+        "olusturanAd": { "type": "string", "maxLength": 120 },
+        "olusturmaTarihi": { "type": "string", "maxLength": 16 },
+        "closedByAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["ad", "durum", "olusturanId", "olusturanAd", "olusturmaTarihi"]
+    },
+    "ConsentForm": {
+      "title": "ConsentForm",
+      "description": "Rıza Formları fiziksel klasör ve onam kaydı.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 64 },
+        "asamNo": { "type": "string", "maxLength": 64 },
+        "onamTarihi": { "type": "string", "maxLength": 16 },
+        "klasorId": { "type": "string", "maxLength": 128 },
+        "fizikselKlasor": { "type": "string", "maxLength": 160 },
+        "aciklama": { "type": "string", "maxLength": 1000 },
+        "kaydedenId": { "type": "string", "maxLength": 128 },
+        "kaydedenAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["memberId", "onamTarihi", "fizikselKlasor", "kaydedenId", "kaydedenAd"]
+    },
+    "SiraGItem": {
+      "title": "SiraGItem",
+      "description": "Günlük Sıra yönetimi kaydı.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userAd": { "type": "string", "maxLength": 120 },
+        "pozisyon": { "type": "string", "maxLength": 80 },
+        "proje": { "type": "string", "maxLength": 64 },
+        "siraNo": { "type": "number" },
+        "bugunAldigi": { "type": "number" },
+        "aktif": { "type": "boolean" },
+        "tarih": { "type": "string", "maxLength": 16 }
+      },
+      "required": ["userId", "userAd", "pozisyon", "proje", "siraNo", "bugunAldigi", "aktif", "tarih"]
+    },
+    "DynamicTable": {
+      "title": "DynamicTable",
+      "description": "Süperadmin ve Müdür tarafından tanımlanan dinamik takip tablosu şeması.",
+      "type": "object",
+      "properties": {
+        "baslik": { "type": "string", "maxLength": 120 },
+        "aciklama": { "type": "string", "maxLength": 500 },
+        "sutunlar": { "type": "array" },
+        "olusturanId": { "type": "string", "maxLength": 128 },
+        "olusturanAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["baslik", "sutunlar", "olusturanId", "olusturanAd"]
+    },
+    "DynamicEntry": {
+      "title": "DynamicEntry",
+      "description": "Dinamik takip tablosu veri satırı.",
+      "type": "object",
+      "properties": {
+        "tableId": { "type": "string", "maxLength": 128 },
+        "veriler": { "type": "object" },
+        "kaydedenId": { "type": "string", "maxLength": 128 },
+        "kaydedenAd": { "type": "string", "maxLength": 120 },
+        "tarih": { "type": "string", "maxLength": 16 },
+        "saat": { "type": "string", "maxLength": 16 }
+      },
+      "required": ["tableId", "veriler", "kaydedenId", "kaydedenAd", "tarih"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Kişiye veya projeye gönderilen anlık sistem bildirimi.",
+      "type": "object",
+      "properties": {
+        "hedefTipi": { "type": "string", "enum": ["personel", "proje"] },
+        "hedefUserId": { "type": "string", "maxLength": 128 },
+        "hedefProje": { "type": "string", "maxLength": 64 },
+        "baslik": { "type": "string", "maxLength": 160 },
+        "mesaj": { "type": "string", "maxLength": 600 },
+        "tip": { "type": "string", "enum": ["yonlendirme", "randevu_geldi", "sistem"] },
+        "ilgiliId": { "type": "string", "maxLength": 128 },
+        "okuyanlar": { "type": "array" },
+        "olusturanAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["hedefTipi", "baslik", "mesaj", "tip", "okuyanlar", "olusturanAd"]
+    },
+    "ArchiveSummary": {
+      "title": "ArchiveSummary",
+      "description": "Drive yedekleme sonrası istatistiklerin kaybolmamasını sağlayan kalıcı özet kaydı.",
+      "type": "object",
+      "properties": {
+        "startDate": { "type": "string", "maxLength": 16 },
+        "endDate": { "type": "string", "maxLength": 16 },
+        "recordCount": { "type": "number" },
+        "totalCount": { "type": "number" },
+        "completedCount": { "type": "number" },
+        "uniqueMemberCount": { "type": "number" },
+        "uniqueAsamCount": { "type": "number" },
+        "projectBreakdown": { "type": "object" },
+        "personnelBreakdown": { "type": "object" },
+        "yearlyBreakdown": { "type": "object" },
+        "driveFolderId": { "type": "string", "maxLength": 128 },
+        "driveFileName": { "type": "string", "maxLength": 200 },
+        "driveStatus": { "type": "string", "maxLength": 120 },
+        "archivedById": { "type": "string", "maxLength": 128 },
+        "archivedByAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["startDate", "endDate", "recordCount", "totalCount", "uniqueMemberCount", "uniqueAsamCount", "driveFolderId", "archivedById", "archivedByAd"]
+    },
+    "SystemListsConfig": {
+      "title": "SystemListsConfig",
+      "description": "Süperadmin tarafından yönetilen dinamik pozisyon, proje ve yönlendirme listeleri.",
+      "type": "object",
+      "properties": {
+        "pozisyonlar": { "type": "array" },
+        "projeler": { "type": "array" },
+        "neredenYonSecenekleri": { "type": "array" },
+        "danismanlikTurleri": { "type": "array" },
+        "gorusmeTurleri": { "type": "array" },
+        "updatedByAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["pozisyonlar", "projeler", "neredenYonSecenekleri", "danismanlikTurleri", "gorusmeTurleri"]
+    },
+    "ArchiveConfig": {
+      "title": "ArchiveConfig",
+      "description": "Google Drive Apps Script Webhook ve Klasör ayarları.",
+      "type": "object",
+      "properties": {
+        "webhookUrl": { "type": "string", "maxLength": 512 },
+        "folderId": { "type": "string", "maxLength": 128 },
+        "updatedByAd": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["webhookUrl", "folderId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Personel hesapları ve anlık durumları"
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "Referral" },
+      "description": "Kurum içi vaka yönlendirmeleri"
+    },
+    "/status_logs/{logId}": {
+      "schema": { "$ref": "StatusLog" },
+      "description": "Personel durum süre logları"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "Appointment" },
+      "description": "Randevu Takip kayıtları"
+    },
+    "/consent_folders/{folderId}": {
+      "schema": { "$ref": "ConsentFolder" },
+      "description": "Rıza Formları fiziksel klasörleri"
+    },
+    "/consent_forms/{formId}": {
+      "schema": { "$ref": "ConsentForm" },
+      "description": "Rıza Formları kayıtları"
+    },
+    "/sira_g/{itemId}": {
+      "schema": { "$ref": "SiraGItem" },
+      "description": "Günlük Sıra yönetimi listesi"
+    },
+    "/dynamic_tables/{tableId}": {
+      "schema": { "$ref": "DynamicTable" },
+      "description": "Dinamik takip tablo şemaları"
+    },
+    "/dynamic_entries/{entryId}": {
+      "schema": { "$ref": "DynamicEntry" },
+      "description": "Dinamik takip tablo kayıtları"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "NotificationItem" },
+      "description": "Gerçek zamanlı kurum içi bildirimler"
+    },
+    "/archive_summaries/{summaryId}": {
+      "schema": { "$ref": "ArchiveSummary" },
+      "description": "Arşivlenmiş dönemlere ait kalıcı kurum istatistik özetleri"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "ArchiveConfig" },
+      "description": "Sistem listeleri ve Drive arşiv yapılandırması"
+    }
+  }
+}

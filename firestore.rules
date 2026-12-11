@@ -1,0 +1,188 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isProtectedSuperAdminToken() {
+      return isSignedIn() &&
+        request.auth.token.email == 'abdurrahman.kartal@sgdd-asam.org';
+    }
+
+    function isActiveUser() {
+      return isProtectedSuperAdminToken() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userDoc().aktif == true
+      );
+    }
+
+    function hasRole(role) {
+      return isProtectedSuperAdminToken() || (isActiveUser() && (role in userDoc().roles));
+    }
+
+    function isAdmin() {
+      return hasRole('Admin') || hasRole('SuperAdmin');
+    }
+
+    function isMudurOrSuper() {
+      return hasRole('Mudur') || hasRole('SuperAdmin');
+    }
+
+    function isSuperAdmin() {
+      return hasRole('SuperAdmin');
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isActiveUser());
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().uid == request.auth.uid &&
+        incoming().adSoyad is string && incoming().adSoyad.size() >= 2 && incoming().adSoyad.size() <= 120 &&
+        incoming().pozisyon is string && incoming().pozisyon.size() <= 80 &&
+        incoming().proje is string && incoming().proje.size() >= 1 && incoming().proje.size() <= 64 &&
+        incoming().roles is list && incoming().roles.size() >= 1 && incoming().roles.size() <= 4;
+      allow update: if isSignedIn() && isValidId(userId) && (
+        existing().email != 'abdurrahman.kartal@sgdd-asam.org' ||
+        (
+          incoming().email == 'abdurrahman.kartal@sgdd-asam.org' &&
+          incoming().aktif == true &&
+          incoming().roles.hasAll(['User', 'Admin', 'Mudur', 'SuperAdmin'])
+        )
+      ) && (
+        isAdmin() ||
+        (request.auth.uid == userId &&
+         (incoming().diff(existing()).affectedKeys().hasOnly(['anlikDurum', 'durumGuncelleme', 'fcmToken', 'lastSeenMs', 'isOnline', 'updatedAt']) ||
+          isProtectedSuperAdminToken()))
+      );
+      allow delete: if isSuperAdmin() && existing().email != 'abdurrahman.kartal@sgdd-asam.org';
+    }
+
+    match /referrals/{referralId} {
+      allow read: if isActiveUser();
+      allow create: if isActiveUser() &&
+        isValidId(referralId) &&
+        incoming().olusturanId == request.auth.uid &&
+        incoming().memberId is string && incoming().memberId.size() <= 64 &&
+        incoming().asamNo is string && incoming().asamNo.size() <= 64 &&
+        incoming().durum == 'Bekliyor';
+      allow update: if isActiveUser() && isValidId(referralId) && (
+        (existing().durum == 'Bekliyor' &&
+         incoming().durum == 'Görüşmede' &&
+         incoming().gorusenId == request.auth.uid &&
+         ((existing().hedefTipi == 'proje' && existing().hedefProje == userDoc().proje) ||
+          existing().hedefPersonelId == request.auth.uid)) ||
+        (existing().durum == 'Görüşmede' &&
+         existing().gorusenId == request.auth.uid &&
+         incoming().durum == 'Tamamlandı') ||
+        (existing().durum == 'Bekliyor' &&
+         incoming().durum == 'Bekliyor' &&
+         (existing().olusturanId == request.auth.uid || isAdmin()) &&
+         incoming().olusturanId == existing().olusturanId &&
+         incoming().memberId is string && incoming().memberId.size() <= 64 &&
+         incoming().asamNo is string && incoming().asamNo.size() <= 64) ||
+        (existing().durum == 'Bekliyor' &&
+         incoming().durum in ['İptal Edildi', 'Tamamlandı'] &&
+         (existing().hedefTipi == 'proje' ||
+          existing().hedefPersonelId == request.auth.uid ||
+          existing().olusturanId == request.auth.uid ||
+          isAdmin()))
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    match /status_logs/{logId} {
+      allow read: if isActiveUser();
+      allow create: if isActiveUser() && isValidId(logId) && incoming().userId == request.auth.uid;
+      allow update: if isActiveUser() && isValidId(logId) && (existing().userId == request.auth.uid || isAdmin());
+      allow delete: if isSuperAdmin();
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isActiveUser();
+      allow create: if isActiveUser() && isValidId(appointmentId) && incoming().olusturanId == request.auth.uid;
+      allow update: if isActiveUser() && isValidId(appointmentId);
+      allow delete: if isAdmin();
+    }
+
+    match /consent_forms/{formId} {
+      allow read: if isActiveUser();
+      allow create: if isActiveUser() && isValidId(formId) && incoming().kaydedenId == request.auth.uid;
+      allow update: if isActiveUser() && isValidId(formId);
+      allow delete: if isAdmin();
+    }
+
+    match /consent_folders/{folderId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isAdmin() && isValidId(folderId);
+    }
+
+    match /sira_g/{itemId} {
+      allow read: if isActiveUser();
+      allow create, delete: if isAdmin() && isValidId(itemId);
+      allow update: if isValidId(itemId) && (
+        isAdmin() ||
+        (isActiveUser() &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['siraNo', 'bugunAldigi', 'tarih', 'updatedAt']))
+      );
+    }
+
+    match /dynamic_tables/{tableId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isMudurOrSuper() && isValidId(tableId);
+    }
+
+    match /dynamic_entries/{entryId} {
+      allow read: if isActiveUser();
+      allow create: if isActiveUser() && isValidId(entryId) && incoming().kaydedenId == request.auth.uid;
+      allow update: if isActiveUser() && isValidId(entryId) && (existing().kaydedenId == request.auth.uid || isMudurOrSuper());
+      allow delete: if isActiveUser() && isValidId(entryId) && (existing().kaydedenId == request.auth.uid || isMudurOrSuper());
+    }
+
+    match /notifications/{notifId} {
+      allow read: if isActiveUser();
+      allow create: if isActiveUser() && isValidId(notifId);
+      allow update: if isActiveUser() && isValidId(notifId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['okuyanlar']);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /archive_summaries/{summaryId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isSuperAdmin() && isValidId(summaryId);
+    }
+
+    match /settings/system_lists {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isSuperAdmin() && isValidId(settingId);
+    }
+  }
+}

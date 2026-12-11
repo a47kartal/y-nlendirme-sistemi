@@ -1,0 +1,6 @@
+{
+  "name": "ASAM Vaka & İç Yönlendirme",
+  "description": "Çok projeli kurum içi vaka takibi, iç yönlendirme, randevu, sıra yönetimi ve Google Drive arşivleme sistemi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
